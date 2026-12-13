@@ -24,11 +24,11 @@
 
 ## 外部 SDK
 
-| CMake 接口目标 | 默认目录 |
-| --- | --- |
-| `Titan::OCC` | `D:\3rd\occt-7.5.3p5` |
-| `Titan::OSG` | `D:\3rd\osg-3.7.0` |
-| `Titan::TBB` | `D:\3rd\tbb`（oneTBB 2022.2.0） |
+| CMake 接口目标 | 配置文件 | 默认目录 |
+| --- | --- | --- |
+| `Titan::OCC` | `cmake/OCC.cmake` | `D:\3rd\occt-7.5.3p5` |
+| `Titan::OSG` | `cmake/OSG.cmake` | `D:\3rd\osg-3.7.0` |
+| `Titan::TBB` | `cmake/OneTBB.cmake` | `D:\3rd\tbb`（oneTBB 2022.2.0） |
 
 OCCT 和 OSG 各自共用一套 include。Release 使用 lib 和 bin。Debug 使用 debug/lib 和 debug/bin，PDB 与 DLL 放在一起。完整源码位于各自 SDK 的 source 下。OCCT 的两套 DLL 同名，请保留独立的搜索路径。项目只引用外部库，无需复制 DLL、LIB 或修改系统 PATH。
 

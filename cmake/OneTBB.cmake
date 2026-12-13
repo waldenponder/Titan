@@ -1,3 +1,5 @@
+include("${CMAKE_CURRENT_LIST_DIR}/SDK.cmake")
+
 # Install the official, prebuilt Windows SDK only on first use. Keep the SDK
 # outside Titan and publish it only after verifying and extracting the archive.
 function(titan_prepare_tbb root)
