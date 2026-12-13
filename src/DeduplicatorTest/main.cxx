@@ -19,6 +19,10 @@
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include <TopExp.hxx>
+#include <TopExp_Explorer.hxx>
+#include <TopoDS.hxx>
+#include <TopTools_IndexedMapOfShape.hxx>
 #include <unordered_map>
 #include <vector>
 
@@ -36,6 +40,11 @@ osg::Matrixd instanceMatrix(const TopLoc_Location& location)
                         t.Value(1,2), t.Value(2,2), t.Value(3,2), 0,
                         t.Value(1,3), t.Value(2,3), t.Value(3,3), 0,
                         t.Value(1,4), t.Value(2,4), t.Value(3,4), 1);
+}
+
+TopoDS_Shape Box(double x, double y, double z, double dx = 2)
+{
+    return BRepPrimAPI_MakeBox(gp_Pnt(x, y, z), dx, 3, 4).Shape();
 }
 
 osg::ref_ptr<osg::Group> makeScene()
@@ -156,12 +165,51 @@ int show(osg::Group& scene, bool smoke)
         throw std::runtime_error("Not all three prototypes were visible");
     return 0;
 }
+
+    void test_topo_stats(TopoDS_Shape shape)
+{
+        int face_cnt = 0, vertex_cnt = 0, edge_cnt = 0;
+        for (TopExp_Explorer e(shape, TopAbs_FACE); e.More(); e.Next())
+        {
+            const TopoDS_Face face = TopoDS::Face(e.Current());
+            face_cnt++;
+        }
+
+        for (TopExp_Explorer e(shape, TopAbs_EDGE); e.More(); e.Next())
+        {
+            const TopoDS_Edge face = TopoDS::Edge(e.Current());
+            edge_cnt++;
+        }
+
+        for (TopExp_Explorer e(shape, TopAbs_VERTEX); e.More(); e.Next())
+        {
+            const TopoDS_Vertex face = TopoDS::Vertex(e.Current());
+            vertex_cnt++;
+        }
+
+        TopTools_IndexedMapOfShape vertices;
+        TopTools_IndexedMapOfShape edges;
+        TopTools_IndexedMapOfShape faces;
+
+        TopExp::MapShapes(shape, TopAbs_VERTEX, vertices);
+        TopExp::MapShapes(shape, TopAbs_EDGE, edges);
+        TopExp::MapShapes(shape, TopAbs_FACE, faces);
+
+        std::cout << "Vertex: " << vertices.Extent() << '\n'
+            << "Edge:   " << edges.Extent() << '\n'
+            << "Face:   " << faces.Extent() << '\n';
+
+        std::cout << "cnt: " << vertex_cnt << "  , " << edge_cnt << "  , " << face_cnt << "\n";
+}
 } // namespace
 
 int main(int argc, char** argv)
 {
     try
     {
+       auto shape = Box(10, 10, 10);
+       test_topo_stats(shape);
+
         const std::string mode = argc > 1 ? argv[1] : "";
         if (argc > 2 || (!mode.empty() && mode != "--check" && mode != "--smoke"))
             throw std::invalid_argument("Usage: DeduplicatorTest [--check | --smoke]");
