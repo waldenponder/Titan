@@ -1,0 +1,56 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": { "major": 3, "minor": 22, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "windows-x64",
+      "hidden": true,
+      "generator": "Ninja",
+      "architecture": { "value": "x64", "strategy": "external" },
+      "binaryDir": "${sourceDir}/out/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "cl.exe",
+        "CMAKE_TRY_COMPILE_CONFIGURATION": "Release",
+        "BUILD_TESTING": "ON",
+        "TITAN_USE_TBB": "ON"
+      },
+      "environment": {
+        "PATH": "D:/3rd/occt-7.5.3p5/bin;D:/3rd/osg-3.7.0/bin;D:/3rd/tbb/bin;D:/3rd/tbb/bin/vc14;D:/3rd/tbb/redist/intel64/vc14;$penv{PATH}"
+      },
+      "vendor": {
+        "microsoft.com/VisualStudioSettings/CMake/1.0": { "hostOS": ["Windows"] }
+      }
+    },
+    {
+      "name": "x64-release",
+      "inherits": "windows-x64",
+      "displayName": "x64 Release",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
+      "name": "x64-debug",
+      "inherits": "windows-x64",
+      "displayName": "x64 Debug",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" },
+      "environment": {
+        "PATH": "D:/3rd/occt-7.5.3p5/debug/bin;D:/3rd/osg-3.7.0/debug/bin;D:/workspace/3rd/occt-7.5.3p5/debug/bin;D:/workspace/3rd/osg-3.7.0/debug/bin;D:/3rd/tbb/debug/bin;D:/3rd/tbb/bin;D:/3rd/tbb/bin/vc14;D:/3rd/tbb/redist/intel64/vc14;$penv{PATH}"
+      }
+    },
+    {
+      "name": "x64-relwithdebinfo",
+      "inherits": "windows-x64",
+      "displayName": "x64 RelWithDebInfo",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "x64-debug", "configurePreset": "x64-debug" },
+    { "name": "x64-release", "configurePreset": "x64-release" },
+    { "name": "x64-relwithdebinfo", "configurePreset": "x64-relwithdebinfo" }
+  ],
+  "testPresets": [
+    { "name": "x64-debug", "configurePreset": "x64-debug", "output": { "outputOnFailure": true } },
+    { "name": "x64-release", "configurePreset": "x64-release", "output": { "outputOnFailure": true } },
+    { "name": "x64-relwithdebinfo", "configurePreset": "x64-relwithdebinfo", "output": { "outputOnFailure": true } }
+  ]
+}

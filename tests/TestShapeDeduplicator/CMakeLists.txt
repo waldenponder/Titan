@@ -1,0 +1,4 @@
+add_executable(TestShapeDeduplicator TestShapeDeduplicator.cpp)
+target_link_libraries(TestShapeDeduplicator PRIVATE ShapeDeduplicator)
+
+titan_add_test(ShapeDeduplicatorTest TestShapeDeduplicator)

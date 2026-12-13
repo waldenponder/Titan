@@ -1,0 +1,4 @@
+add_executable(TestCurvedShapes TestCurvedShapes.cpp)
+target_link_libraries(TestCurvedShapes PRIVATE ShapeDeduplicator)
+
+titan_add_test(CurvedShapesTest TestCurvedShapes)
