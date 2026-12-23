@@ -1,0 +1,3 @@
+add_executable(GerberParserTest main.cpp)
+target_link_libraries(GerberParserTest PRIVATE GerberParser)
+titan_add_test(GerberParserTest GerberParserTest)
