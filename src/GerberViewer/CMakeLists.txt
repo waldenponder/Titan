@@ -1,0 +1,6 @@
+add_executable(GerberViewer main.cpp)
+target_link_libraries(GerberViewer PRIVATE GerberParser Titan::OSG)
+target_compile_definitions(GerberViewer PRIVATE GERBER_SAMPLE="${CMAKE_CURRENT_SOURCE_DIR}/demo.gbr")
+if(BUILD_TESTING)
+    titan_add_test(gerber_scene GerberViewer --check)
+endif()

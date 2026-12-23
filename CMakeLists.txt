@@ -29,10 +29,13 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}")
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}")
 
 add_subdirectory(src/ShapeDeduplicator)
+add_subdirectory(src/GerberParser)
 add_subdirectory(src/DeduplicatorTest)
+add_subdirectory(src/GerberViewer)
 
 if(BUILD_TESTING)
     add_subdirectory(tests/TestShapeDeduplicator)
+    add_subdirectory(tests/TestGerberParser)
     add_subdirectory(tests/TestCurvedShapes)
     add_subdirectory(tests/dedup_test)
 endif()

@@ -29,6 +29,19 @@
 | `Titan::OCC` | `cmake/OCC.cmake` | `D:\3rd\occt-7.5.3p5` |
 | `Titan::OSG` | `cmake/OSG.cmake` | `D:\3rd\osg-3.7.0` |
 | `Titan::TBB` | `cmake/OneTBB.cmake` | `D:\3rd\tbb`（oneTBB 2022.2.0） |
+| `GerberParser` | `src/GerberParser/CMakeLists.txt` | `D:\3rd\gerber-parser` |
+| `Titan::Clipper2` | `cmake/Clipper2.cmake` | `D:\3rd\Clipper2` |
+
+首次配置前准备两个源码库。以下为通过测试的版本，路径可通过 CMake 缓存变量 `GERBER_PARSER_ROOT` 和 `CLIPPER2_ROOT` 修改。
+
+```powershell
+git clone https://github.com/hsiang-lee/gerber-parser.git D:/3rd/gerber-parser
+git -C D:/3rd/gerber-parser checkout 5545588bd256b2f1dccfd9ce6defdc1d71b124fc
+git clone https://github.com/AngusJohnson/Clipper2.git D:/3rd/Clipper2
+git -C D:/3rd/Clipper2 checkout 4be4655694d7e15e76ac6bfe9024fa534eed3428
+```
+
+`GerberParser` 静态库包含 Titan 文档模型、上游解析核心和日志模块，无需 Blend2D。链接该目标即可使用 Clipper2。上游遇到解析错误可能返回部分数据，CMake 在构建目录生成一份检查返回值的实现，保留外部源码原样。
 
 OCCT 和 OSG 各自共用一套 include。Release 使用 lib 和 bin。Debug 使用 debug/lib 和 debug/bin，PDB 与 DLL 放在一起。完整源码位于各自 SDK 的 source 下。OCCT 的两套 DLL 同名，请保留独立的搜索路径。项目只引用外部库，无需复制 DLL、LIB 或修改系统 PATH。
 
@@ -44,6 +57,26 @@ TBB 导入库在 `lib/intel64/vc14` 下，DLL 和 PDB 在 `redist/intel64/vc14` 
 - OSG 的 `source/src/osgViewer/Viewer.cpp` 中的 `osgViewer::Viewer::realize`。
 
 OCCT 的 PDB 记录源码根目录 `D:\workspace\3rd\occt-7.5.3p5\source`，OSG 的 PDB 记录 `F:\OpenSceneGraph`。移动源码后，若 VS 提示找不到文件，按上述相对路径选择对应 SDK 的 source 下的文件。保留源文件校验，避免打开其他版本。
+
+## Gerber 查看器
+
+在 VS 中选择 `GerberViewer.exe` 启动，默认显示 `src/GerberViewer/demo.gbr`。可在调试参数里传一个文件路径。拖动平移，滚轮以鼠标位置为中心缩放，空格适配全图，Esc 退出。下例在 VS x64 开发者 PowerShell 中打开随库提供的底层样例。
+
+```powershell
+cmake --preset x64-release
+cmake --build --preset x64-release --target GerberViewer GerberParserTest
+ctest --preset x64-release -R "GerberParserTest|gerber_scene"
+$env:PATH = "D:\3rd\osg-3.7.0\bin;$env:PATH"
+$viewer = ".\out\build\x64-release\GerberViewer.exe"
+$file = "D:\3rd\gerber-parser\tests\test_data\gerber\gerber_files\2301113987-c-gbl"
+& $viewer $file
+```
+
+追加 `--check` 可验证场景构建和三角形面积，无需显示器。`--smoke` 绘制两帧并检查像素，`--snapshot out/view.ppm` 另存实际渲染结果。
+
+`titan::GerberDocument::read(path)` 读取单个文件，`parse(text)` 接受内存文本。坐标统一为整数纳米，除以 `perMm` 得到毫米。光圈表按 D 码存储局部轮廓。曝光层按文件顺序保存极性、阵列参数和图元。圆形走线保存中心线，矩形走线保存扫掠轮廓，曲线已离散。修改图元后调用 `compose()` 重建 `copper`。查看器对合成轮廓连同孔洞做三角剖分，按原坐标方向从上方观察。
+
+当前面向 RS-274X 单文件几何。独立的 X2 属性块会跳过，宏光圈依赖上游输出，复杂宏的清除极性未完整支持。整图负片需要额外的板框边界，暂不接受。未合并 Excellon 钻孔或其他文件。
 
 ## 命令行复现
 
